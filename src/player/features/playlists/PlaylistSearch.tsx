@@ -1,9 +1,11 @@
 import React from "react";
 
+import Clear from "@mui/icons-material/CloseRounded";
 import Search from "@mui/icons-material/SearchRounded";
 import Box from "@mui/material/Box";
 import Grow from "@mui/material/Grow";
 import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
@@ -77,6 +79,22 @@ export function PlaylistSearch({
             onFocus={() => onFocusChange(true)}
             onBlur={() => onFocusChange(false)}
             inputRef={inputRef}
+            InputProps={{
+              endAdornment:
+                query !== "" ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      aria-label="Clear search"
+                      // Keep focus in the input when clicking the clear button
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => onQueryChange("")}
+                    >
+                      <Clear fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+            }}
           />
         </Paper>
       </Grow>
