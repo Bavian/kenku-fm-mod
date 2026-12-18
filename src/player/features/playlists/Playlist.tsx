@@ -94,6 +94,25 @@ export function Playlist({ onPlay }: PlaylistProps) {
     }
   }, [searchExpanded]);
 
+  // Keyboard shortcuts: Ctrl/Cmd+F opens search, Esc clears the query first
+  // and collapses on the next press
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        handleSearchExpand();
+      } else if (event.key === "Escape") {
+        if (query !== "") {
+          setQuery("");
+        } else {
+          setSearchExpanded(false);
+        }
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [query, handleSearchExpand]);
+
   const items = playlist.tracks.map((id) => playlists.tracks[id]);
 
   const image = isBackground(playlist.background)

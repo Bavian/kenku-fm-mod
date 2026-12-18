@@ -30,11 +30,30 @@ export function PlaylistSearch({
   return (
     <Box ref={wrapperRef} sx={{ position: "relative" }}>
       <Tooltip title="Search tracks">
-        <IconButton onClick={onExpand}>
+        <IconButton onClick={onExpand} sx={{ position: "relative" }}>
           <Search />
+          {query !== "" && (
+            <Box
+              sx={{
+                position: "absolute",
+                top: 8,
+                right: 8,
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                bgcolor: "primary.main",
+                pointerEvents: "none",
+              }}
+            />
+          )}
         </IconButton>
       </Tooltip>
-      <Grow in={expanded} timeout={180} unmountOnExit sx={{ transformOrigin: "top right" }}>
+      <Grow
+        in={expanded}
+        timeout={180}
+        unmountOnExit
+        style={{ transformOrigin: "top right" }}
+      >
         <Paper
           elevation={8}
           sx={{
