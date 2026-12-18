@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -21,6 +21,7 @@ import { useFolderDrop } from "../../common/useFolderDrop";
 import { addTracksToQueueIfNeeded, startQueue } from "./playlistPlaybackSlice";
 import { PlaylistSettings } from "./PlaylistSettings";
 import { addTracks, removePlaylist, Track } from "./playlistsSlice";
+import { PlaylistSearch } from "./PlaylistSearch";
 import { PlaylistTracks } from "./PlaylistTracks";
 import { TrackAdd } from "./TrackAdd";
 
@@ -37,6 +38,50 @@ export function Playlist({ onPlay }: PlaylistProps) {
 
   const [addOpen, setAddOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const [query, setQuery] = useState("");
+  const [searchExpanded, setSearchExpanded] = useState(true);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchWrapperRef = useRef<HTMLDivElement>(null);
+
+  const handleSearchExpand = useCallback(() => {
+    setSearchExpanded(true);
+    // Focus after the input has mounted (Grow keeps it mounted while open)
+    requestAnimationFrame(() => {
+      const input = searchInputRef.current;
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    });
+  }, []);
+
+  // Collapse when clicking outside the search bar with an empty query
+  useEffect(() => {
+    if (!searchExpanded) {
+      return;
+    }
+    function handlePointerDown(event: PointerEvent) {
+      const wrapper = searchWrapperRef.current;
+      if (
+        wrapper &&
+        !wrapper.contains(event.target as Node) &&
+        query === ""
+      ) {
+        setSearchExpanded(false);
+      }
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [searchExpanded, query]);
+
+  // The input unmounts when the bar collapses; make sure focus state resets
+  useEffect(() => {
+    if (!searchExpanded) {
+      setSearchFocused(false);
+    }
+  }, [searchExpanded]);
 
   const items = playlist.tracks.map((id) => playlists.tracks[id]);
 
@@ -142,7 +187,16 @@ export function Playlist({ onPlay }: PlaylistProps) {
           <Typography sx={{ zIndex: 1 }} variant="h3" noWrap>
             {playlist.title}
           </Typography>
-          <Stack direction="row">
+          <Stack direction="row" alignItems="center">
+            <PlaylistSearch
+              query={query}
+              onQueryChange={setQuery}
+              expanded={searchExpanded}
+              onExpand={handleSearchExpand}
+              onFocusChange={setSearchFocused}
+              inputRef={searchInputRef}
+              wrapperRef={searchWrapperRef}
+            />
             <Tooltip title="Add Track">
               <IconButton onClick={() => setAddOpen(true)}>
                 <Add />

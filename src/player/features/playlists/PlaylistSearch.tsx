@@ -1,0 +1,66 @@
+import React from "react";
+
+import Search from "@mui/icons-material/SearchRounded";
+import Box from "@mui/material/Box";
+import Grow from "@mui/material/Grow";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
+import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
+
+type PlaylistSearchProps = {
+  query: string;
+  onQueryChange: (query: string) => void;
+  expanded: boolean;
+  onExpand: () => void;
+  onFocusChange: (focused: boolean) => void;
+  inputRef: React.RefObject<HTMLInputElement>;
+  wrapperRef: React.RefObject<HTMLDivElement>;
+};
+
+export function PlaylistSearch({
+  query,
+  onQueryChange,
+  expanded,
+  onExpand,
+  onFocusChange,
+  inputRef,
+  wrapperRef,
+}: PlaylistSearchProps) {
+  return (
+    <Box ref={wrapperRef} sx={{ position: "relative" }}>
+      <Tooltip title="Search tracks">
+        <IconButton onClick={onExpand}>
+          <Search />
+        </IconButton>
+      </Tooltip>
+      <Grow in={expanded} timeout={180} unmountOnExit sx={{ transformOrigin: "top right" }}>
+        <Paper
+          elevation={8}
+          sx={{
+            position: "absolute",
+            top: "100%",
+            right: 0,
+            mt: 1,
+            p: 1,
+            width: 420,
+            maxWidth: "80vw",
+            zIndex: 10,
+          }}
+        >
+          <TextField
+            fullWidth
+            size="small"
+            autoFocus
+            placeholder="Search tracks..."
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            onFocus={() => onFocusChange(true)}
+            onBlur={() => onFocusChange(false)}
+            inputRef={inputRef}
+          />
+        </Paper>
+      </Grow>
+    </Box>
+  );
+}
