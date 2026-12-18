@@ -57,6 +57,17 @@ export function Playlist({ onPlay }: PlaylistProps) {
     });
   }, []);
 
+  const handleScrollPastThreshold = useCallback(
+    (past: boolean) => {
+      // Only collapse when scrolling past the threshold, and never while the
+      // input is focused. Scrolling back up does not re-expand (hysteresis).
+      if (past && !searchFocused) {
+        setSearchExpanded(false);
+      }
+    },
+    [searchFocused],
+  );
+
   // Collapse when clicking outside the search bar with an empty query
   useEffect(() => {
     if (!searchExpanded) {
@@ -211,6 +222,7 @@ export function Playlist({ onPlay }: PlaylistProps) {
           items={items}
           playlist={playlist}
           onPlay={handleTrackPlay}
+          onScrollPastThreshold={handleScrollPastThreshold}
         />
         <Backdrop
           open={dragging}

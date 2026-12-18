@@ -33,12 +33,14 @@ type PlaylistTracksProps = {
   items: Track[];
   playlist: Playlist;
   onPlay: (id: string) => void;
+  onScrollPastThreshold?: (past: boolean) => void;
 };
 
 export function PlaylistTracks({
   items,
   playlist,
   onPlay,
+  onScrollPastThreshold,
 }: PlaylistTracksProps) {
   const dispatch = useDispatch();
 
@@ -82,6 +84,22 @@ export function PlaylistTracks({
   const scrollRef = useRef<HTMLDivElement>(null);
   const hideScrollbar = useHideScrollbar(scrollRef);
 
+  const pastThresholdRef = useRef(false);
+  function handleScroll() {
+    if (!onScrollPastThreshold) {
+      return;
+    }
+    const container = scrollRef.current;
+    if (!container) {
+      return;
+    }
+    const past = container.scrollTop > 32;
+    if (past !== pastThresholdRef.current) {
+      pastThresholdRef.current = past;
+      onScrollPastThreshold(past);
+    }
+  }
+
   return (
     <Box
       sx={{
@@ -97,6 +115,7 @@ export function PlaylistTracks({
         px: 2,
       }}
       ref={scrollRef}
+      onScroll={handleScroll}
       {...hideScrollbar}
     >
       <List
