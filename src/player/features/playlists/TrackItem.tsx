@@ -4,6 +4,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import PlayArrow from "@mui/icons-material/PlayArrowRounded";
 import Pause from "@mui/icons-material/PauseRounded";
+import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 
@@ -12,6 +13,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 
 import { Track, removeTrack, Playlist } from "./playlistsSlice";
+import { splitTitleSegments } from "./trackSearch";
 import { useDispatch, useSelector } from "react-redux";
 import { TrackSettings } from "./TrackSettings";
 import { RootState } from "../../app/store";
@@ -27,9 +29,44 @@ type TrackItemProps = {
   track: Track;
   playlist: Playlist;
   onPlay: (id: string) => void;
+  /**
+   * Word indices to highlight in the title (from `getHighlightRanges`).
+   * When absent or empty, the title renders as plain text.
+   */
+  highlights?: number[];
 };
 
-export function TrackItem({ track, playlist, onPlay }: TrackItemProps) {
+/**
+ * Render a track title with matched words highlighted.
+ *
+ * `highlights` contains indices into the title's word list (same contract as
+ * `getHighlightRanges`); `splitTitleSegments` maps them back onto the raw
+ * title so separators and pure-number words are preserved verbatim.
+ */
+function renderTitle(title: string, highlights: number[]): React.ReactNode {
+  const highlightSet = new Set(highlights);
+  return splitTitleSegments(title).map((segment, index) => {
+    if (segment.wordIndex !== null && highlightSet.has(segment.wordIndex)) {
+      return (
+        <Box
+          key={index}
+          component="span"
+          sx={{ bgcolor: "rgba(255, 255, 255, 0.25)", borderRadius: "4px" }}
+        >
+          {segment.text}
+        </Box>
+      );
+    }
+    return segment.text;
+  });
+}
+
+export function TrackItem({
+  track,
+  playlist,
+  onPlay,
+  highlights,
+}: TrackItemProps) {
   const isCurrentTrack = useSelector(
     (state: RootState) => state.playlistPlayback.track?.id === track.id,
   );
@@ -97,7 +134,11 @@ export function TrackItem({ track, playlist, onPlay }: TrackItemProps) {
           selected={isCurrentTrack}
         >
           <ListItemText
-            primary={track.title}
+            primary={
+              highlights && highlights.length > 0
+                ? renderTitle(track.title, highlights)
+                : track.title
+            }
             sx={{
               ".MuiListItemText-primary": {
                 whiteSpace: "nowrap",

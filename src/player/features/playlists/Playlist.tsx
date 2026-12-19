@@ -29,7 +29,7 @@ import { PlaylistSettings } from "./PlaylistSettings";
 import { addTracks, removePlaylist, Track } from "./playlistsSlice";
 import { PlaylistSearch } from "./PlaylistSearch";
 import { PlaylistTracks } from "./PlaylistTracks";
-import { buildTrackIndex, searchTracks } from "./trackSearch";
+import { buildTrackIndex, getHighlightRanges, searchTracks } from "./trackSearch";
 import { TrackAdd } from "./TrackAdd";
 
 type PlaylistProps = {
@@ -150,6 +150,12 @@ export function Playlist({ onPlay }: PlaylistProps) {
       .filter((track) => track !== undefined);
   }, [isSearching, trackIndex, query, playlists.tracks]);
 
+  // Word indices to highlight per track; empty map when not searching.
+  const highlightRanges = useMemo(
+    () => getHighlightRanges(trackIndex, query),
+    [trackIndex, query],
+  );
+
   const image = isBackground(playlist.background)
     ? backgrounds[playlist.background]
     : playlist.background;
@@ -261,6 +267,7 @@ export function Playlist({ onPlay }: PlaylistProps) {
               onFocusChange={setSearchFocused}
               inputRef={searchInputRef}
               wrapperRef={searchWrapperRef}
+              resultCount={isSearching ? items.length : undefined}
             />
             <Tooltip title="Add Track">
               <IconButton onClick={() => setAddOpen(true)}>
@@ -279,6 +286,7 @@ export function Playlist({ onPlay }: PlaylistProps) {
           onScrollPastThreshold={handleScrollPastThreshold}
           isSearching={isSearching}
           onClearSearch={() => setQuery("")}
+          highlights={highlightRanges}
         />
         <Backdrop
           open={dragging}

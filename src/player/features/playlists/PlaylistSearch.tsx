@@ -19,6 +19,11 @@ type PlaylistSearchProps = {
   onFocusChange: (focused: boolean) => void;
   inputRef: React.RefObject<HTMLInputElement>;
   wrapperRef: React.RefObject<HTMLDivElement>;
+  /**
+   * Number of matching tracks while a query is active. Shown in the icon's
+   * tooltip when the bar is collapsed, as a reminder of the search state.
+   */
+  resultCount?: number;
 };
 
 export function PlaylistSearch({
@@ -29,13 +34,20 @@ export function PlaylistSearch({
   onFocusChange,
   inputRef,
   wrapperRef,
+  resultCount,
 }: PlaylistSearchProps) {
+  const searchActive = query !== "";
+  const tooltipTitle =
+    searchActive && !expanded && resultCount !== undefined
+      ? `Search active: ${resultCount} ${resultCount === 1 ? "result" : "results"}`
+      : "Search tracks";
+
   return (
     <Box ref={wrapperRef} sx={{ position: "relative" }}>
-      <Tooltip title="Search tracks">
+      <Tooltip title={tooltipTitle}>
         <IconButton onClick={onToggle} sx={{ position: "relative" }}>
           <Search />
-          {query !== "" && (
+          {searchActive && (
             <Box
               sx={{
                 position: "absolute",
@@ -81,8 +93,7 @@ export function PlaylistSearch({
             onBlur={() => onFocusChange(false)}
             inputRef={inputRef}
             InputProps={{
-              endAdornment:
-                query !== "" ? (
+              endAdornment: searchActive ? (
                   <InputAdornment position="end">
                     <IconButton
                       size="small"

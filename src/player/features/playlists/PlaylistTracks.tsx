@@ -44,6 +44,11 @@ type PlaylistTracksProps = {
   isSearching?: boolean;
   /** Clears the search query; shown in the empty-state when searching. */
   onClearSearch?: () => void;
+  /**
+   * Per-track highlight word indices (from `getHighlightRanges`), keyed by
+   * track id. Only used while searching.
+   */
+  highlights?: Map<string, number[]>;
 };
 
 export function PlaylistTracks({
@@ -53,6 +58,7 @@ export function PlaylistTracks({
   onScrollPastThreshold,
   isSearching = false,
   onClearSearch,
+  highlights,
 }: PlaylistTracksProps) {
   const dispatch = useDispatch();
 
@@ -156,7 +162,13 @@ export function PlaylistTracks({
             </Box>
           ) : (
             items.map((item) => (
-              <TrackItem key={item.id} track={item} playlist={playlist} onPlay={onPlay} />
+              <TrackItem
+                key={item.id}
+                track={item}
+                playlist={playlist}
+                onPlay={onPlay}
+                highlights={highlights?.get(item.id)}
+              />
             ))
           )
         ) : (
