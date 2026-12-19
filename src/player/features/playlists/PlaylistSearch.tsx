@@ -14,7 +14,8 @@ type PlaylistSearchProps = {
   query: string;
   onQueryChange: (query: string) => void;
   expanded: boolean;
-  onExpand: () => void;
+  /** Toggles the search bar open/closed; wired to the search icon button. */
+  onToggle: () => void;
   onFocusChange: (focused: boolean) => void;
   inputRef: React.RefObject<HTMLInputElement>;
   wrapperRef: React.RefObject<HTMLDivElement>;
@@ -24,7 +25,7 @@ export function PlaylistSearch({
   query,
   onQueryChange,
   expanded,
-  onExpand,
+  onToggle,
   onFocusChange,
   inputRef,
   wrapperRef,
@@ -32,7 +33,7 @@ export function PlaylistSearch({
   return (
     <Box ref={wrapperRef} sx={{ position: "relative" }}>
       <Tooltip title="Search tracks">
-        <IconButton onClick={onExpand} sx={{ position: "relative" }}>
+        <IconButton onClick={onToggle} sx={{ position: "relative" }}>
           <Search />
           {query !== "" && (
             <Box

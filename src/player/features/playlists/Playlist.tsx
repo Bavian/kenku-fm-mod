@@ -40,7 +40,9 @@ export function Playlist({ onPlay }: PlaylistProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [query, setQuery] = useState("");
-  const [searchExpanded, setSearchExpanded] = useState(true);
+  // Start collapsed: the search bar opens only when the user asks for it
+  // (icon tap, Ctrl/Cmd+F), not automatically when the playlist screen opens.
+  const [searchExpanded, setSearchExpanded] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchWrapperRef = useRef<HTMLDivElement>(null);
@@ -57,6 +59,16 @@ export function Playlist({ onPlay }: PlaylistProps) {
     });
   }, []);
 
+  // The search icon toggles the bar: opens it when collapsed, closes it when
+  // already expanded (the query is kept so the badge/tooltip still reflect it).
+  const handleSearchToggle = useCallback(() => {
+    if (searchExpanded) {
+      setSearchExpanded(false);
+    } else {
+      handleSearchExpand();
+    }
+  }, [searchExpanded, handleSearchExpand]);
+
   const handleScrollPastThreshold = useCallback(
     (past: boolean) => {
       // Only collapse when scrolling past the threshold, and never while the
@@ -68,24 +80,20 @@ export function Playlist({ onPlay }: PlaylistProps) {
     [searchFocused],
   );
 
-  // Collapse when clicking outside the search bar with an empty query
+  // Collapse when clicking or tapping outside the search bar
   useEffect(() => {
     if (!searchExpanded) {
       return;
     }
     function handlePointerDown(event: PointerEvent) {
       const wrapper = searchWrapperRef.current;
-      if (
-        wrapper &&
-        !wrapper.contains(event.target as Node) &&
-        query === ""
-      ) {
+      if (wrapper && !wrapper.contains(event.target as Node)) {
         setSearchExpanded(false);
       }
     }
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [searchExpanded, query]);
+  }, [searchExpanded]);
 
   // The input unmounts when the bar collapses; make sure focus state resets
   useEffect(() => {
@@ -222,7 +230,7 @@ export function Playlist({ onPlay }: PlaylistProps) {
               query={query}
               onQueryChange={setQuery}
               expanded={searchExpanded}
-              onExpand={handleSearchExpand}
+              onToggle={handleSearchToggle}
               onFocusChange={setSearchFocused}
               inputRef={searchInputRef}
               wrapperRef={searchWrapperRef}
