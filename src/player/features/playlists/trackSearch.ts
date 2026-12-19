@@ -81,7 +81,20 @@ export type TrackIndexEntry = {
 /** Matches a maximal run of letters/digits (Unicode-aware). */
 const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 
-function isPureNumber(word: string): boolean {
+/**
+ * Whether a word consists only of Unicode decimal digits (e.g. "01", "42").
+ *
+ * Pure-number words are excluded from the search index (they carry no
+ * searchable signal in file-derived titles like "01 - Cantina Band.mp3"),
+ * but they still occupy a position in the raw title. UI code that maps
+ * highlight indices back onto a title must skip these words the same way
+ * `buildTrackIndex` does — use this helper to stay in sync.
+ *
+ * @example
+ * isPureNumber("01")  // -> true
+ * isPureNumber("mp3") // -> false (contains a letter)
+ */
+export function isPureNumber(word: string): boolean {
   return /^\p{Nd}+$/u.test(word);
 }
 
@@ -455,4 +468,64 @@ export function getHighlightRanges(
     }
   }
   return ranges;
+}
+
+/**
+ * A piece of a track title, tagged with its word index (if any).
+ *
+ * Produced by `splitTitleSegments`; UI code renders each segment as-is and
+ * highlights the ones whose `wordIndex` appears in a `getHighlightRanges`
+ * result.
+ */
+export type TitleSegment = {
+  /** The raw text of this segment (separator or word), verbatim. */
+  text: string;
+  /**
+   * Index into the `originalWords` array of the track's index entry, or
+   * `null` for separators and pure-number words (which are skipped by
+   * `buildTrackIndex` and therefore never highlighted).
+   */
+  wordIndex: number | null;
+};
+
+/**
+ * Split a raw track title into segments tagged with their word indices.
+ *
+ * Uses the same word pattern and pure-number filtering as `buildTrackIndex`,
+ * so `wordIndex` values line up 1:1 with the indices returned by
+ * `getHighlightRanges`. Concatenating all `text` values reproduces the
+ * original title exactly.
+ *
+ * @example
+ * splitTitleSegments("01 - Cantina Band.mp3")
+ * // -> [
+ * //      { text: "",      wordIndex: null },
+ * //      { text: "01",    wordIndex: null },  // pure number: skipped
+ * //      { text: " - ",   wordIndex: null },
+ * //      { text: "Cantina", wordIndex: 0 },
+ * //      { text: " ",     wordIndex: null },
+ * //      { text: "Band",  wordIndex: 1 },
+ * //      { text: ".",     wordIndex: null },
+ * //      { text: "mp3",   wordIndex: 2 },
+ * //    ]
+ */
+export function splitTitleSegments(title: string): TitleSegment[] {
+  // Splitting with a capture group keeps the word runs as their own
+  // segments: even indices are separators, odd indices are words.
+  const parts = title.split(/([\p{L}\p{N}]+)/gu);
+  const segments: TitleSegment[] = [];
+  let wordIndex = 0;
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) {
+      if (isPureNumber(part)) {
+        segments.push({ text: part, wordIndex: null });
+      } else {
+        segments.push({ text: part, wordIndex });
+        wordIndex += 1;
+      }
+    } else {
+      segments.push({ text: part, wordIndex: null });
+    }
+  });
+  return segments;
 }
