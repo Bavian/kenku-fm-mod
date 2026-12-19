@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -23,6 +29,7 @@ import { PlaylistSettings } from "./PlaylistSettings";
 import { addTracks, removePlaylist, Track } from "./playlistsSlice";
 import { PlaylistSearch } from "./PlaylistSearch";
 import { PlaylistTracks } from "./PlaylistTracks";
+import { buildTrackIndex, searchTracks } from "./trackSearch";
 import { TrackAdd } from "./TrackAdd";
 
 type PlaylistProps = {
@@ -121,7 +128,27 @@ export function Playlist({ onPlay }: PlaylistProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [query, handleSearchExpand]);
 
-  const items = playlist.tracks.map((id) => playlists.tracks[id]);
+  const allItems = useMemo(
+    () => playlist.tracks.map((id) => playlists.tracks[id]),
+    [playlist.tracks, playlists.tracks],
+  );
+
+  // Rebuild the (expensive) search index only when the playlist's tracks
+  // change; filtering below is then a cheap memoized pass per query.
+  const trackIndex = useMemo(() => buildTrackIndex(allItems), [allItems]);
+
+  const isSearching = query.trim() !== "";
+
+  const items = useMemo(() => {
+    if (!isSearching) {
+      return allItems;
+    }
+    // Map matched ids back to full Track objects so playback and track
+    // settings keep working from filtered results.
+    return searchTracks(trackIndex, query)
+      .map((match) => playlists.tracks[match.id])
+      .filter((track) => track !== undefined);
+  }, [isSearching, trackIndex, query, playlists.tracks]);
 
   const image = isBackground(playlist.background)
     ? backgrounds[playlist.background]
@@ -250,6 +277,8 @@ export function Playlist({ onPlay }: PlaylistProps) {
           playlist={playlist}
           onPlay={handleTrackPlay}
           onScrollPastThreshold={handleScrollPastThreshold}
+          isSearching={isSearching}
+          onClearSearch={() => setQuery("")}
         />
         <Backdrop
           open={dragging}
