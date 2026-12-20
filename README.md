@@ -1,5 +1,13 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
+## About this fork
+
+This repository is a fork of [owlbear-rodeo/kenku-fm](https://github.com/owlbear-rodeo/kenku-fm). It adds a few features that could be useful on top of the original.
+
+### Modifications
+
+- **Fuzzy playlist search** — a fast, typo-tolerant search bar for the playlist screen. It filters the tracks in the open playlist, highlights the matched words, and disables drag & drop while a search is active. ([PR #1](https://github.com/Bavian/kenku-fm-mod/pull/1))
+
 # Kenku FM
 
 Kenku FM is a desktop application for Windows, MacOS and Linux designed to be the easiest way to share music in a Discord voice call.
