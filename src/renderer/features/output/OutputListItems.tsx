@@ -15,8 +15,10 @@ import ExpandMore from "@mui/icons-material/ExpandMoreRounded";
 import { RootState } from "../../app/store";
 import { useSelector, useDispatch } from "react-redux";
 import { addOutput, removeOutput, setGuilds, setOutput } from "./outputSlice";
+import { setLastOutputs } from "../settings/settingsSlice";
 
 import { OutputListItem } from "./OutputListItem";
+import { useRestoreLastOutput } from "./useRestoreLastOutput";
 
 export function OutputListItems() {
   const [open, setOpen] = useState(true);
@@ -28,6 +30,8 @@ export function OutputListItems() {
   const output = useSelector((state: RootState) => state.output);
   const settings = useSelector((state: RootState) => state.settings);
   const dispatch = useDispatch();
+
+  useRestoreLastOutput();
 
   useEffect(() => {
     window.kenku.on("DISCORD_GUILDS", (args) => {
@@ -56,6 +60,9 @@ export function OutputListItems() {
       // Already selected
       if (output.outputs.includes(channelId)) {
         dispatch(removeOutput(channelId));
+        dispatch(
+          setLastOutputs(output.outputs.filter((id) => id !== channelId)),
+        );
         if (channelId === "local") {
           window.kenku.setLoopback(false);
         } else {
@@ -66,6 +73,7 @@ export function OutputListItems() {
         dispatch(addOutput(channelId));
         if (channelId === "local") {
           window.kenku.setLoopback(true);
+          dispatch(setLastOutputs([...output.outputs, channelId]));
         } else {
           // Check if the channel is in the same guild as one already selected
           const channelsToGuild: Record<string, string> = {};
@@ -90,6 +98,12 @@ export function OutputListItems() {
           }
 
           window.kenku.joinChannel(channelId);
+          dispatch(
+            setLastOutputs([
+              ...output.outputs.filter((id) => id !== guildChannel),
+              channelId,
+            ]),
+          );
         }
       }
     } else {
@@ -109,6 +123,7 @@ export function OutputListItems() {
         }
       }
       dispatch(setOutput(channelId));
+      dispatch(setLastOutputs([channelId]));
       if (channelId === "local") {
         window.kenku.setLoopback(true);
       } else {
