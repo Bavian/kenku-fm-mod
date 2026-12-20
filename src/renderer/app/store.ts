@@ -56,11 +56,22 @@ const migrations: any = {
       },
     };
   },
+  // v1.2 - Add restore-last-output support
+  4: (state: RootState): RootState => {
+    return {
+      ...state,
+      settings: {
+        ...state.settings,
+        restoreLastOutput: false,
+        lastOutputs: [],
+      },
+    };
+  },
 };
 
 const persistConfig = {
   key: "root",
-  version: 4,
+  version: 5,
   storage,
   whitelist: ["bookmarks", "settings"],
   migrate: createMigrate(migrations, { debug: false }),

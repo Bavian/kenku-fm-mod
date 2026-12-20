@@ -13,6 +13,8 @@ export interface SettingsState {
   multipleInputsEnabled: boolean;
   multipleOutputsEnabled: boolean;
   streamingMode: StreamingMode;
+  restoreLastOutput: boolean;
+  lastOutputs: string[];
 }
 
 const initialState: SettingsState = {
@@ -25,6 +27,8 @@ const initialState: SettingsState = {
   multipleInputsEnabled: false,
   multipleOutputsEnabled: false,
   streamingMode: "performance",
+  restoreLastOutput: false,
+  lastOutputs: [],
 };
 
 export const connectionSlice = createSlice({
@@ -58,6 +62,12 @@ export const connectionSlice = createSlice({
     setStreamingMode: (state, action: PayloadAction<StreamingMode>) => {
       state.streamingMode = action.payload;
     },
+    setRestoreLastOutput: (state, action: PayloadAction<boolean>) => {
+      state.restoreLastOutput = action.payload;
+    },
+    setLastOutputs: (state, action: PayloadAction<string[]>) => {
+      state.lastOutputs = action.payload;
+    },
   },
 });
 
@@ -71,6 +81,8 @@ export const {
   setMultipleInputsEnabled,
   setMultipleOutputsEnabled,
   setStreamingMode,
+  setRestoreLastOutput,
+  setLastOutputs,
 } = connectionSlice.actions;
 
 export default connectionSlice.reducer;
