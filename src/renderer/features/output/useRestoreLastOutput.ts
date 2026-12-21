@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { store } from "../../app/store";
 import { useDispatch } from "react-redux";
-import { addOutput, Guild, setOutput } from "./outputSlice";
+import { addOutput, Guild, removeOutput, setOutput } from "./outputSlice";
 
 /**
  * Restores the last used output(s) once per launch, after the guild list
@@ -42,9 +42,11 @@ export function useRestoreLastOutput() {
         }
       }
 
+      // "This Computer" is always available; Discord channels must still exist.
+      const localSelected = lastOutputs.includes("local");
       const joinedGuilds = new Set<string>();
+      const restoredChannels: string[] = [];
       for (const id of lastOutputs) {
-        // "This Computer" is the default output on launch, nothing to restore
         if (id === "local") {
           continue;
         }
@@ -54,14 +56,38 @@ export function useRestoreLastOutput() {
           continue;
         }
         joinedGuilds.add(guildId);
+        restoredChannels.push(id);
+      }
 
-        if (multipleOutputsEnabled) {
-          dispatch(addOutput(id));
-        } else {
-          // Single output mode: replace the default "This Computer" output
-          dispatch(setOutput(id));
+      // Update the output selection to match the restored outputs.
+      if (multipleOutputsEnabled) {
+        // The selection starts as ["local"]. Drop "local" only when the user
+        // had deselected it and we restored at least one channel; otherwise
+        // fall back to "This Computer".
+        if (restoredChannels.length > 0 && !localSelected) {
+          dispatch(removeOutput("local"));
         }
+        for (const id of restoredChannels) {
+          dispatch(addOutput(id));
+        }
+      } else if (restoredChannels.length > 0) {
+        // Single output mode: replace the default "This Computer" output
+        dispatch(setOutput(restoredChannels[0]));
+      }
+
+      // Join the restored Discord channels
+      for (const id of restoredChannels) {
         window.kenku.joinChannel(id);
+      }
+
+      // Local playback ("This Computer") is on by default. Mute it unless the
+      // restored outputs keep it active, so audio doesn't play in both "This
+      // Computer" and the restored output.
+      const localActive =
+        restoredChannels.length === 0 ||
+        (multipleOutputsEnabled && localSelected);
+      if (!localActive) {
+        window.kenku.setLoopback(false);
       }
     });
 
