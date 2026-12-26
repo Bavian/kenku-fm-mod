@@ -11,6 +11,7 @@ import {
   stopTrack,
 } from "./playlistPlaybackSlice";
 import { Track } from "./playlistsSlice";
+import { clearTrackError, markTrackError } from "./trackErrorsSlice";
 
 export function usePlaylistPlayback(onError: (message: string) => void) {
   const trackRef = useRef<Howl | null>(null);
@@ -44,7 +45,9 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
         trackRef.current = undefined;
         dispatch(stopTrack());
         removePrevTrack();
-        onError(`Unable to play track: ${track.title}`);
+        const message = `Unable to play track: ${track.title}`;
+        dispatch(markTrackError({ trackId: track.id, message }));
+        onError(message);
       }
 
       try {
@@ -57,6 +60,7 @@ export function usePlaylistPlayback(onError: (message: string) => void) {
 
         trackRef.current = howl;
         howl.once("load", () => {
+          dispatch(clearTrackError({ trackId: track.id }));
           dispatch(
             playTrack({
               track,

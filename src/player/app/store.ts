@@ -2,6 +2,7 @@ import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import playlistsReducer from "../features/playlists/playlistsSlice";
 import soundboardsReducer from "../features/soundboards/soundboardsSlice";
 import playlsitPlaybackReducer from "../features/playlists/playlistPlaybackSlice";
+import trackErrorsReducer from "../features/playlists/trackErrorsSlice";
 import soundboardPlaybackReducer from "../features/soundboards/soundboardPlaybackSlice";
 
 import {
@@ -31,6 +32,7 @@ const rootReducer = combineReducers({
     playlsitPlaybackReducer
   ),
   soundboardPlayback: soundboardPlaybackReducer,
+  trackErrors: trackErrorsReducer,
 });
 
 const persistConfig = {

@@ -11,6 +11,8 @@ import Paper from "@mui/material/Paper";
 import MoreVert from "@mui/icons-material/MoreVertRounded";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import WarningRounded from "@mui/icons-material/WarningRounded";
+import Tooltip from "@mui/material/Tooltip";
 
 import { Track, removeTrack, Playlist } from "./playlistsSlice";
 import { splitTitleSegments } from "./trackSearch";
@@ -72,6 +74,9 @@ export function TrackItem({
   );
   const playing = useSelector(
     (state: RootState) => state.playlistPlayback.playing && isCurrentTrack,
+  );
+  const error = useSelector(
+    (state: RootState) => state.trackErrors.byTrackId[track.id],
   );
   const dispatch = useDispatch();
 
@@ -150,6 +155,13 @@ export function TrackItem({
               typography: "body1",
             }}
           />
+          {error ? (
+            <Tooltip
+              title={`${error.message} (${new Date(error.at).toLocaleTimeString()})`}
+            >
+              <WarningRounded sx={{ color: "warning.main", flexShrink: 0 }} />
+            </Tooltip>
+          ) : null}
           <IconButton
             aria-label={playing ? "pause" : "play"}
             onClick={handlePlayPause}
