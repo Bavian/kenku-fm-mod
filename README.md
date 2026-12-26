@@ -9,6 +9,7 @@ This repository is a fork of [owlbear-rodeo/kenku-fm](https://github.com/owlbear
 - **Fuzzy playlist search** — a fast, typo-tolerant search bar for the playlist screen. It filters the tracks in the open playlist, highlights the matched words, and disables drag & drop while a search is active. ([PR #1](https://github.com/Bavian/kenku-fm-mod/pull/1))
 - **Restore last output** — on launch, reconnects to the last used Discord output(s) instead of defaulting to "This Computer". Opt-in via a toggle in Settings → Other. Works with Multiple Outputs mode, and saved channels that are no longer available are silently skipped, falling back to "This Computer". ([PR #2](https://github.com/Bavian/kenku-fm-mod/pull/2))
 - **Discord connection retry** — a retry button next to the "Connect Discord for more outputs" hint in the sidebar, so a dropped connection can be re-established without opening Settings. Shows a spinner while connecting. ([PR #3](https://github.com/Bavian/kenku-fm-mod/pull/3))
+- **Track error marking** — tracks that fail to play get a warning icon next to their title in the playlist view, with a tooltip showing the error message and time. The mark clears automatically when the track loads successfully, and is never persisted across restarts. ([PR #4](https://github.com/Bavian/kenku-fm-mod/pull/4))
 
 # Kenku FM
 
